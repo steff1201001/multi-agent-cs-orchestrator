@@ -1,0 +1,46 @@
+{
+  "articles": [
+    {
+      "id": "KB-HOURS",
+      "title": "Servicing hours",
+      "tags": ["hours", "support", "contact"],
+      "intents": ["policy_question"],
+      "body": "Card servicing specialists are available 8:00-20:00 local time, seven days a week. Fraud operations is staffed 24 hours for lost cards and unauthorized charges."
+    },
+    {
+      "id": "KB-APR",
+      "title": "Purchase APR and fees",
+      "tags": ["apr", "interest", "annual fee", "late fee"],
+      "intents": ["policy_question", "payment_inquiry"],
+      "body": "Variable purchase APR is disclosed on the monthly statement. The Platinum annual fee is $95. A late fee of $39 may apply when the minimum payment is not received by the due date."
+    },
+    {
+      "id": "KB-DISPUTE",
+      "title": "Dispute and unauthorized charge policy",
+      "tags": ["dispute", "unauthorized", "fraud", "charge"],
+      "intents": ["fraud_or_dispute", "transaction_lookup"],
+      "body": "Customers should report unrecognized charges promptly. Disputes above $500, or any fraud-watch account, require specialist confirmation before a provisional credit is promised."
+    },
+    {
+      "id": "KB-LOST",
+      "title": "Lost or stolen card procedure",
+      "tags": ["lost", "stolen", "freeze", "card"],
+      "intents": ["lost_or_stolen_card"],
+      "body": "If a card is lost or stolen, servicing must verify the account, open a high-priority case, and obtain human approval before confirming a freeze or replacement."
+    },
+    {
+      "id": "KB-PAY",
+      "title": "Payments and due dates",
+      "tags": ["payment", "due date", "minimum due", "past due"],
+      "intents": ["payment_inquiry", "account_status"],
+      "body": "The minimum payment and due date are printed on the statement and available from account status. Past-due accounts should be offered the current amount due and specialist support."
+    },
+    {
+      "id": "KB-LIMIT",
+      "title": "Credit limit questions",
+      "tags": ["credit limit", "available credit", "balance"],
+      "intents": ["account_status", "policy_question"],
+      "body": "Available credit equals the credit limit minus the current balance and pending authorizations. Limit increase requests are reviewed separately and are not granted in this automated flow."
+    }
+  ]
+}

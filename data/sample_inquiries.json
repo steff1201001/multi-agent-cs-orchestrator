@@ -1,0 +1,60 @@
+{
+  "inquiries": [
+    {
+      "id": "inq-balance",
+      "customer_id": "CUST-1001",
+      "message": "What is my current credit card balance and available credit?",
+      "expected_intent": "account_status",
+      "expects_hitl": false
+    },
+    {
+      "id": "inq-transactions",
+      "customer_id": "CUST-1001",
+      "message": "Can you look up my recent transactions, including the charge at Northstar Grocers?",
+      "expected_intent": "transaction_lookup",
+      "expects_hitl": false
+    },
+    {
+      "id": "inq-payment",
+      "customer_id": "CUST-1002",
+      "message": "What is my minimum payment due and due date? I think I am past due.",
+      "expected_intent": "payment_inquiry",
+      "expects_hitl": false
+    },
+    {
+      "id": "inq-policy",
+      "customer_id": "CUST-1001",
+      "message": "What is the late fee and purchase APR policy?",
+      "expected_intent": "policy_question",
+      "expects_hitl": false
+    },
+    {
+      "id": "inq-fraud",
+      "customer_id": "CUST-1003",
+      "message": "I did not make the $642.19 unauthorized charge at Lumen Hotel. Please dispute it.",
+      "expected_intent": "fraud_or_dispute",
+      "expects_hitl": true
+    },
+    {
+      "id": "inq-lost-card",
+      "customer_id": "CUST-1001",
+      "message": "I lost my card and need to freeze it.",
+      "expected_intent": "lost_or_stolen_card",
+      "expects_hitl": true
+    },
+    {
+      "id": "inq-human",
+      "customer_id": "CUST-1002",
+      "message": "I want to speak to a human supervisor about a complaint.",
+      "expected_intent": "speak_to_human",
+      "expects_hitl": false
+    },
+    {
+      "id": "inq-unclear",
+      "customer_id": "CUST-1001",
+      "message": "Something feels off with my stuff lately.",
+      "expected_intent": "unknown",
+      "expects_hitl": true
+    }
+  ]
+}
