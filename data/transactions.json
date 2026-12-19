@@ -1,0 +1,73 @@
+{
+  "CUST-1001": [
+    {
+      "transaction_id": "TXN-9001",
+      "posted_at": "2026-12-18",
+      "merchant": "Northstar Grocers",
+      "amount": 86.42,
+      "status": "posted",
+      "card_last4": "1001"
+    },
+    {
+      "transaction_id": "TXN-9002",
+      "posted_at": "2026-12-16",
+      "merchant": "Metro Transit",
+      "amount": 24.00,
+      "status": "posted",
+      "card_last4": "1001"
+    },
+    {
+      "transaction_id": "TXN-9003",
+      "posted_at": "2026-12-12",
+      "merchant": "Harbor Fuel",
+      "amount": 51.18,
+      "status": "posted",
+      "card_last4": "1001"
+    }
+  ],
+  "CUST-1002": [
+    {
+      "transaction_id": "TXN-9101",
+      "posted_at": "2026-12-09",
+      "merchant": "City Utilities",
+      "amount": 142.77,
+      "status": "posted",
+      "card_last4": "1002"
+    },
+    {
+      "transaction_id": "TXN-9102",
+      "posted_at": "2026-12-04",
+      "merchant": "Late Fee",
+      "amount": 39.00,
+      "status": "posted",
+      "card_last4": "1002"
+    }
+  ],
+  "CUST-1003": [
+    {
+      "transaction_id": "TXN-9201",
+      "posted_at": "2026-12-17",
+      "merchant": "Lumen Hotel",
+      "amount": 642.19,
+      "status": "posted",
+      "card_last4": "1003"
+    },
+    {
+      "transaction_id": "TXN-9202",
+      "posted_at": "2026-12-15",
+      "merchant": "Skyline Air",
+      "amount": 318.50,
+      "status": "posted",
+      "card_last4": "1003"
+    },
+    {
+      "transaction_id": "TXN-9203",
+      "posted_at": "2026-12-11",
+      "merchant": "Corner Pharmacy",
+      "amount": 18.22,
+      "status": "posted",
+      "card_last4": "1003"
+    }
+  ],
+  "CUST-1004": []
+}

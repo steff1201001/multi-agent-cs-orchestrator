@@ -1,0 +1,22 @@
+{
+  "CUST-1001": {
+    "display_name": "Alice Nguyen",
+    "relationship_notes": "Long-tenured Platinum cardholder. Prefers concise balance answers.",
+    "risk_flags": []
+  },
+  "CUST-1002": {
+    "display_name": "Marcus Hale",
+    "relationship_notes": "Gold card is past due. Payment conversations should mention the due date.",
+    "risk_flags": ["past_due"]
+  },
+  "CUST-1003": {
+    "display_name": "Priya Shah",
+    "relationship_notes": "Recent travel notice on file. Account is on fraud watch after a disputed hotel charge.",
+    "risk_flags": ["fraud_watch"]
+  },
+  "CUST-1004": {
+    "display_name": "Elena Rossi",
+    "relationship_notes": "Account closed at customer request. Do not offer new credit.",
+    "risk_flags": ["closed_account"]
+  }
+}

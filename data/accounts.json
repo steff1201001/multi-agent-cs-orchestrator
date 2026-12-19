@@ -1,0 +1,50 @@
+{
+  "CUST-1001": {
+    "product": "Platinum Rewards",
+    "status": "active",
+    "pan": "4111111111111001",
+    "card_last4": "1001",
+    "credit_limit": 12000.0,
+    "current_balance": 1842.55,
+    "available_credit": 10157.45,
+    "minimum_due": 45.0,
+    "due_date": "2026-12-28",
+    "past_due_amount": 0.0
+  },
+  "CUST-1002": {
+    "product": "Gold Everyday",
+    "status": "past_due",
+    "pan": "4111111111111002",
+    "card_last4": "1002",
+    "credit_limit": 5000.0,
+    "current_balance": 2310.12,
+    "available_credit": 2689.88,
+    "minimum_due": 95.0,
+    "due_date": "2026-12-10",
+    "past_due_amount": 95.0
+  },
+  "CUST-1003": {
+    "product": "Platinum Rewards",
+    "status": "active",
+    "pan": "4111111111111003",
+    "card_last4": "1003",
+    "credit_limit": 15000.0,
+    "current_balance": 4210.4,
+    "available_credit": 10789.6,
+    "minimum_due": 85.0,
+    "due_date": "2026-12-30",
+    "past_due_amount": 0.0
+  },
+  "CUST-1004": {
+    "product": "Classic",
+    "status": "closed",
+    "pan": "4111111111111004",
+    "card_last4": "1004",
+    "credit_limit": 0.0,
+    "current_balance": 0.0,
+    "available_credit": 0.0,
+    "minimum_due": 0.0,
+    "due_date": "2026-11-01",
+    "past_due_amount": 0.0
+  }
+}
