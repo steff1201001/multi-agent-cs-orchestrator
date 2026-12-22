@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northbridge · Service Resolution Console</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f6e67'/></svg>" />
+  <style>
+    :root {
+      --navy: #10243f;
+      --navy-2: #1b3b63;
+      --teal: #0f6e67;
+      --gold: #b0893e;
+      --bg: #f4f0e6;
+      --card: #fffdf8;
+      --text: #1b2430;
+      --muted: #5c6b7a;
+      --line: #e2d9c8;
+      --danger: #9b2c2c;
+      --warn: #8a5a12;
+      --ok: #1f7a4d;
+      --shadow: 0 16px 40px rgba(16, 36, 63, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(176, 137, 62, 0.14), transparent 26%),
+        linear-gradient(180deg, #f7f4ec 0%, var(--bg) 100%);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: white;
+      padding: 1.35rem 1.5rem 1.15rem;
+    }
+    .wrap { width: min(1240px, calc(100% - 2rem)); margin: 0 auto; }
+    h1 { margin: 0 0 0.35rem; font-size: clamp(1.25rem, 2vw, 1.7rem); }
+    header p { margin: 0; color: #d7e2ef; max-width: 50rem; line-height: 1.45; }
+    .pills { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.8rem; }
+    .pill {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.82rem;
+    }
+    main { padding: 1.15rem 0 2.4rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 320px); gap: 1rem; }
+    .panel, .bubble, .event, .note, .kv div { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 1rem;
+    }
+    h2 { margin: 0 0 0.6rem; font-size: 1.02rem; }
+    label { display: block; font-weight: 650; margin: 0.7rem 0 0.3rem; }
+    textarea, select, button, input { font: inherit; }
+    select, textarea, input {
+      width: 100%;
+      border: 1px solid #cfc4b0;
+      border-radius: 10px;
+      background: white;
+      padding: 0.55rem 0.65rem;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 0.6rem 0.9rem;
+      cursor: pointer;
+      background: var(--teal);
+      color: white;
+    }
+    button.secondary { background: white; color: var(--navy); border: 1px solid #cfc4b0; }
+    button.danger { background: var(--danger); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    button:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid #14857c;
+      outline-offset: 2px;
+    }
+    .samples { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.4rem; }
+    .samples button {
+      text-align: left;
+      background: #f7f3ea;
+      color: var(--navy);
+      border: 1px solid #ddd2bf;
+    }
+    .muted { color: var(--muted); }
+    .note { font-size: 0.9rem; line-height: 1.4; }
+    .thread { display: flex; flex-direction: column; gap: 0.7rem; min-height: 280px; }
+    .bubble {
+      border-radius: 14px;
+      padding: 0.75rem 0.85rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .customer { background: #eef4f8; }
+    .agent { background: #eef7f4; }
+    .system { background: #f7f3ea; }
+    .review {
+      margin-top: 0.9rem;
+      border: 1px solid #e2c98a;
+      background: #fff8e8;
+      border-radius: 14px;
+      padding: 0.85rem;
+    }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.7rem; }
+    .empty, .error, .loading { border-radius: 14px; padding: 0.9rem; background: #f7f3ea; }
+    .error { background: #fbeeee; color: var(--danger); }
+    .kv { margin: 0.35rem 0; }
+    .kv b { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 650; }
+    .event {
+      border-left: 3px solid var(--gold);
+      padding: 0.4rem 0.6rem;
+      margin: 0.4rem 0;
+      background: #faf7f0;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.9rem;
+    }
+    .flag { color: var(--warn); }
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Multi-Agent Customer Service Resolution Orchestrator</h1>
+      <p>Route a simulated servicing inquiry, inspect tool calls and compliance checks, and approve or reject cases that pause for human review. Customer records in this console are synthetic demo data.</p>
+      <div class="pills" id="health"><span class="pill">Checking service…</span></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="layout">
+      <section class="panel">
+        <h2>Inquiry</h2>
+        <label for="customer">Customer</label>
+        <select id="customer"></select>
+        <p class="note muted" id="customer-note">Loading customers…</p>
+        <label for="message">Message</label>
+        <textarea id="message" maxlength="2000" placeholder="What is my current credit card balance and available credit?"></textarea>
+        <div class="actions">
+          <button id="send" type="button">Send inquiry</button>
+        </div>
+        <h2 style="margin-top:1rem;">Sample inquiries</h2>
+        <div class="samples" id="samples"><span class="muted">Loading samples…</span></div>
+      </section>
+      <section class="panel">
+        <h2>Resolution</h2>
+        <div class="empty" id="empty">
+          <p class="muted">Select a customer and send an inquiry. High-risk disputes and lost-card requests pause here for a reviewer decision.</p>
+        </div>
+        <div id="status" hidden></div>
+        <div class="thread" id="thread" hidden></div>
+        <div class="review" id="review" hidden>
+          <h2>Human review required</h2>
+          <p id="review-copy"></p>
+          <label for="reviewer">Reviewer</label>
+          <input id="reviewer" value="demo-reviewer" maxlength="80" />
+          <label for="note">Note</label>
+          <input id="note" maxlength="500" placeholder="Optional review note" />
+          <div class="actions">
+            <button id="approve" type="button">Approve</button>
+            <button id="reject" class="danger" type="button">Reject</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Decision trace</h2>
+        <div id="trace"><p class="muted">Intent, tools, compliance, and the audit trail appear after an inquiry runs.</p></div>
+        <h2 style="margin-top:1rem;">Audit events</h2>
+        <div id="audit"><p class="muted">No thread yet.</p></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const state = { sessionId: null, threadId: null, customers: [] };
+    const sendBtn = document.getElementById("send");
+
+    function clearNode(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+    function addText(parent, tag, text, className) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+    function showStatus(message, kind) {
+      document.getElementById("empty").hidden = true;
+      const status = document.getElementById("status");
+      status.hidden = false;
+      status.className = kind;
+      status.textContent = message;
+    }
+    function summarizePayload(payload) {
+      const parts = [];
+      Object.entries(payload).forEach(([key, value]) => {
+        if (value == null || value === "") return;
+        const text = typeof value === "object" ? JSON.stringify(value) : String(value);
+        parts.push(`${key}: ${text}`);
+      });
+      return parts.join(" · ") || "No payload";
+    }
+    function kv(parent, label, value) {
+      const row = document.createElement("div");
+      row.className = "kv";
+      addText(row, "b", label);
+      addText(row, "div", value == null || value === "" ? "—" : String(value));
+      parent.appendChild(row);
+    }
+
+    async function loadHealth() {
+      const health = document.getElementById("health");
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        clearNode(health);
+        addText(health, "span", data.status === "ok" ? "Service ready" : "Service degraded", "pill");
+        addText(health, "span", "LangGraph workflow", "pill");
+        addText(health, "span", "Human review enabled", "pill");
+      } catch (err) {
+        clearNode(health);
+        addText(health, "span", "Service unavailable", "pill");
+      }
+    }
+
+    async function loadCustomers() {
+      const select = document.getElementById("customer");
+      const res = await fetch("/v1/customers");
+      const data = await res.json();
+      state.customers = data.customers || [];
+      clearNode(select);
+      state.customers.forEach((customer) => {
+        const option = document.createElement("option");
+        option.value = customer.customer_id;
+        option.textContent = `${customer.display_name} · ${customer.customer_id}`;
+        select.appendChild(option);
+      });
+      renderCustomerNote();
+    }
+
+    function renderCustomerNote() {
+      const id = document.getElementById("customer").value;
+      const customer = state.customers.find((row) => row.customer_id === id);
+      const note = document.getElementById("customer-note");
+      if (!customer) {
+        note.textContent = "No customer selected.";
+        return;
+      }
+      const flags = (customer.risk_flags || []).length ? ` Risk flags: ${customer.risk_flags.join(", ")}.` : "";
+      note.textContent = `${customer.relationship_notes}${flags}`;
+    }
+
+    async function loadSamples() {
+      const box = document.getElementById("samples");
+      const res = await fetch("/v1/samples");
+      const data = await res.json();
+      clearNode(box);
+      (data.inquiries || []).forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = item.message;
+        btn.addEventListener("click", () => {
+          document.getElementById("customer").value = item.customer_id;
+          document.getElementById("message").value = item.message;
+          renderCustomerNote();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function renderThread(customerMessage, payload) {
+      const thread = document.getElementById("thread");
+      clearNode(thread);
+      thread.hidden = false;
+      const customer = document.createElement("div");
+      customer.className = "bubble customer";
+      customer.textContent = customerMessage;
+      thread.appendChild(customer);
+      const agent = document.createElement("div");
+      agent.className = "bubble agent";
+      if (payload.status === "awaiting_human") {
+        agent.textContent = payload.interrupt?.resolution?.customer_message || "This inquiry is waiting for human review.";
+      } else {
+        agent.textContent = payload.response?.customer_message || "No customer message was returned.";
+      }
+      thread.appendChild(agent);
+    }
+
+    function renderTrace(payload) {
+      const trace = document.getElementById("trace");
+      clearNode(trace);
+      const source = payload.response || payload.interrupt || {};
+      const intent = source.intent || {};
+      kv(trace, "Status", payload.status);
+      kv(trace, "Thread", payload.thread_id);
+      kv(trace, "Intent", intent.intent ? `${intent.intent} · ${intent.confidence}` : "—");
+      kv(trace, "Route", intent.suggested_route);
+      kv(trace, "Rationale", intent.rationale);
+      const tools = source.tool_calls || source.resolution?.tools_used || [];
+      kv(trace, "Tools", Array.isArray(tools) ? tools.map((tool) => tool.tool_name || tool).join(", ") : "—");
+      const compliance = source.compliance || {};
+      kv(trace, "Compliance", compliance.risk_level ? `${compliance.risk_level} risk · HITL ${compliance.hitl_required ? "required" : "not required"}` : "—");
+      kv(trace, "Compliance reasons", (compliance.reasons || []).join(", "));
+      if (payload.response?.knowledge?.summary) kv(trace, "Knowledge", payload.response.knowledge.summary);
+      if (payload.response?.memory_summary) {
+        kv(trace, "Memory", `${payload.response.memory_summary.display_name} · last intent ${(payload.response.memory_summary.last_intents || []).slice(-1)[0] || "—"}`);
+      }
+      if (payload.response?.escalation?.required) {
+        kv(trace, "Escalation", `${payload.response.escalation.queue || "specialist"} · ${payload.response.escalation.reason || ""}`);
+      }
+      if (payload.response?.human_review) {
+        const review = payload.response.human_review;
+        kv(trace, "Human review", `${review.approved ? "Approved" : "Rejected"} by ${review.reviewer}${review.note ? " · " + review.note : ""}`);
+      }
+    }
+
+    async function loadAudit(threadId) {
+      const box = document.getElementById("audit");
+      const res = await fetch(`/v1/audit/${encodeURIComponent(threadId)}`);
+      const data = await res.json();
+      clearNode(box);
+      if (!(data.events || []).length) {
+        addText(box, "p", "No audit events were recorded for this thread.", "muted");
+        return;
+      }
+      data.events.forEach((event) => {
+        const row = document.createElement("div");
+        row.className = "event";
+        addText(row, "strong", `${event.agent} · ${event.event_type}`);
+        addText(row, "div", summarizePayload(event.payload || {}), "muted");
+        box.appendChild(row);
+      });
+    }
+
+    function renderReview(payload) {
+      const review = document.getElementById("review");
+      if (payload.status !== "awaiting_human") {
+        review.hidden = true;
+        return;
+      }
+      review.hidden = false;
+      const reasons = payload.interrupt?.compliance?.reasons || [];
+      document.getElementById("review-copy").textContent =
+        `Intent ${payload.interrupt?.intent?.intent || "unknown"}. ${reasons.length ? "Reasons: " + reasons.join(", ") + "." : "A specialist must confirm this action."}`;
+    }
+
+    async function sendInquiry() {
+      const customerId = document.getElementById("customer").value;
+      const message = document.getElementById("message").value.trim();
+      if (!customerId || !message) {
+        showStatus("Choose a customer and enter a message.", "error");
+        return;
+      }
+      sendBtn.disabled = true;
+      document.getElementById("thread").hidden = true;
+      document.getElementById("review").hidden = true;
+      showStatus("Routing the inquiry through intent, knowledge, tools, and compliance…", "loading");
+      try {
+        const res = await fetch("/v1/inquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer_id: customerId,
+            message,
+            session_id: state.sessionId,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "The inquiry failed.");
+        state.threadId = data.thread_id;
+        state.sessionId = data.session_id;
+        document.getElementById("status").hidden = true;
+        renderThread(message, data);
+        renderTrace(data);
+        renderReview(data);
+        await loadAudit(data.thread_id);
+      } catch (err) {
+        showStatus(String(err.message || err), "error");
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    async function resume(approved) {
+      if (!state.threadId) return;
+      document.getElementById("approve").disabled = true;
+      document.getElementById("reject").disabled = true;
+      showStatus(approved ? "Applying the approval and finishing the workflow…" : "Recording the rejection and escalating…", "loading");
+      try {
+        const res = await fetch(`/v1/inquiries/${encodeURIComponent(state.threadId)}/resume`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            approved,
+            reviewer: document.getElementById("reviewer").value.trim() || "demo-reviewer",
+            note: document.getElementById("note").value.trim() || null,
+            session_id: state.sessionId,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "The review could not be resumed.");
+        document.getElementById("status").hidden = true;
+        const customerMessage = document.querySelector(".bubble.customer")?.textContent || "";
+        renderThread(customerMessage, data);
+        renderTrace(data);
+        renderReview(data);
+        await loadAudit(data.thread_id);
+      } catch (err) {
+        showStatus(String(err.message || err), "error");
+      } finally {
+        document.getElementById("approve").disabled = false;
+        document.getElementById("reject").disabled = false;
+      }
+    }
+
+    document.getElementById("customer").addEventListener("change", renderCustomerNote);
+    sendBtn.addEventListener("click", sendInquiry);
+    document.getElementById("approve").addEventListener("click", () => resume(true));
+    document.getElementById("reject").addEventListener("click", () => resume(false));
+    loadHealth();
+    loadCustomers().catch(() => {
+      document.getElementById("customer-note").textContent = "Customers could not be loaded.";
+    });
+    loadSamples().catch(() => {
+      const box = document.getElementById("samples");
+      clearNode(box);
+      addText(box, "span", "Samples could not be loaded.", "muted");
+    });
+  </script>
+</body>
+</html>

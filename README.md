@@ -69,6 +69,15 @@ High-risk samples such as fraud disputes and lost cards pause for human review. 
 uvicorn cs_orchestrator.api:app --reload --port 8000
 ```
 
+Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). The console lists the synthetic customers and sample inquiries, shows the resolution and audit trail, and lets a reviewer approve or reject a human-review interrupt.
+
+The same console can be started in Docker:
+
+```bash
+docker build -t multi-agent-cs-orchestrator .
+docker run --rm -p 8000:8000 multi-agent-cs-orchestrator
+```
+
 ```bash
 curl -s http://127.0.0.1:8000/v1/inquiries \
   -H 'Content-Type: application/json' \
